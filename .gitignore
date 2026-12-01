@@ -1,0 +1,154 @@
+# ── Dependencies ──────────────────────────────────────────────────────────────
+node_modules/
+yarn.lock
+
+# ── Build outputs ─────────────────────────────────────────────────────────────
+dist/
+build/
+.next/
+.swc/
+out/
+*.tsbuildinfo
+
+# ── Environment variables (all real .env files) ───────────────────────────────
+.env
+.env.local
+.env.*.local
+.env.production
+.env.production-images
+.env.staging
+.env.development
+# Keep only .env.example files
+!.env.example
+!**/.env.example
+
+# ── SSL certificates and private keys ─────────────────────────────────────────
+nginx/ssl/
+nginx/letsencrypt/
+nginx/certbot/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+**/gcs-pdf-signer*.json
+**/humanly-pdf-signer*.json
+
+# ── Uploaded files / storage ──────────────────────────────────────────────────
+storage/
+packages/backend/storage/
+
+# ── Exported / generated data ─────────────────────────────────────────────────
+/data/
+exports/
+backups/
+*.csv
+*.sqlite
+*.db
+*.dump
+*.sql.gz
+
+# ── Private model weights (delivered to the server out-of-band, never committed) ──
+*.joblib
+*.pkl
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+/logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+
+# ── Temporary files ───────────────────────────────────────────────────────────
+tmp/
+temp/
+*.tmp
+
+# ── IDE / editor configs ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+.cursor/
+*.swp
+*.swo
+*~
+
+# ── Local assistant state ─────────────────────────────────────────────────────
+.claude/
+/CLAUDE.md
+/AGENTS.md
+/DEPLOY.md
+/STRUCTURE.md
+/codex-hosting-instructions.md
+/design-proposals/
+
+# ── OS noise ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+**/.DS_Store
+
+# ── Ad-hoc scripts with credentials ──────────────────────────────────────────
+check-*.js
+check-*.ts
+run-migration.js
+run-migration.ts
+
+# ── Test samples with real data ───────────────────────────────────────────────
+test_config.md
+DEV_LOG.md
+*.png
+!packages/frontend-user/public/brand/monet-water-lilies.png
+!assets/
+!assets/**/*.png
+
+# ── Uploads (VM local storage, not in git) ───────────────────────────────────
+uploads/
+Design.md
+
+# ── Local-only development / QA artifacts ────────────────────────────────────
+.codex/
+.agents/skills/
+fixtures/qa/
+scripts/qa/
+scripts/agentic-integration-test.mjs
+scripts/backend-stress-test.mjs
+scripts/create-production-qa-issue.mjs
+/scripts/dev-db-setup.sh
+scripts/dev-mock-server.mjs
+scripts/jest/
+**/__tests__/
+**/__mocks__/
+**/*.test.*
+**/*.spec.*
+!/e2e/**/*.spec.ts
+!packages/backend/src/app.test.ts
+!packages/backend/src/services/certificate-detector-seal.service.test.ts
+!packages/backend/src/services/writing-detector-config.test.ts
+**/jest.config.js
+**/jest.setup.ts
+**/examples/
+**/example.html
+**/dev-bypass-login.html
+
+# Keep internal process, QA, and research artifacts local for the launch repo.
+docs/README.md
+docs/AGENT_PROGRESS.md
+docs/AI_USAGE_STRESS_TEST_REPORT_*.md
+docs/ARCHITECTURE_OPTIMIZATION_BACKLOG.md
+docs/BACKEND_STRESS_TESTING.md
+docs/CODEX_DEVELOPMENT_MANUAL.md
+docs/EPIC_*_GUIDE.md
+docs/ISSUE_AUTHORING_GUIDE.md
+docs/LOCAL_DEV.md
+docs/MODEL_WHITELIST_QA_*.md
+docs/PRODUCTION_DEPLOYMENT.md
+docs/PRODUCTION_QA_PLAYBOOK.md
+docs/REGRESSION_GUARD.md
+docs/REGRESSION_LEDGER.md
+docs/assets/
+docs/testing/
+docs/research/

@@ -1,0 +1,193 @@
+# Self-Deploy Humanly
+
+This guide covers the minimum setup for running Humanly on your own server.
+
+## Self-Host from Source
+
+Install Git, Docker, and Docker Compose, then clone the repository and start the
+local stack. Node.js is not required on the host:
+
+```bash
+git clone https://github.com/WriteHumanly/OpenHumanly.git
+cd OpenHumanly
+docker compose -f docker-compose.quickstart.yml up --build -d
+```
+
+Docker Compose builds the applications from the checked-out source, starts the
+services, and seeds a local Publisher Portal admin account.
+
+Local quickstart does not require a third-party email provider. It uses
+`EMAIL_SERVICE=console`, so signup and notification messages are written to
+backend logs. Uploads use local Docker storage by default.
+
+The local stack also starts the inference service used by the Humanly Typing
+Detector. Private detector weights are not bundled; when `model.joblib` is not
+mounted, the stack still starts and detector requests return an inconclusive
+result instead of blocking local use.
+
+Default local URLs:
+
+- Publisher Portal: `http://localhost:3000`
+- Writer Portal: `http://localhost:3002`
+- Backend API: `http://localhost:3001`
+
+Default local admin account:
+
+```text
+Email:    admin@mail.com
+Password: admin123456
+```
+
+Manage the local stack from the repository directory:
+
+```bash
+docker compose -f docker-compose.quickstart.yml ps
+docker compose -f docker-compose.quickstart.yml stop
+docker compose -f docker-compose.quickstart.yml start
+docker compose -f docker-compose.quickstart.yml restart
+docker compose -f docker-compose.quickstart.yml logs -f backend
+```
+
+The npm installer remains available for Node-based workflows:
+
+```bash
+npx create-humanly@latest
+```
+
+## Manual Requirements
+
+- Node.js 20.19 or newer
+- pnpm 9
+- Docker and Docker Compose
+- PostgreSQL, Redis, and persistent file storage
+
+## Environment
+
+Create backend environment variables before starting the services:
+
+```bash
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/humanly
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=<random-hex-secret>
+CORS_ORIGIN=http://localhost:3000,http://localhost:3002
+FRONTEND_USER_URL=http://localhost:3002
+AI_ENCRYPTION_KEY=<32-byte-hex-key>
+AI_AGENT_MAX_TOOL_CALLS=60
+AI_PROVIDER_TIMEOUT_MS=180000
+```
+
+For production, replace the local URLs with your deployed Publisher Portal and
+Writer Portal domains. Humanly does not use a backend-owned AI provider key;
+users configure their own provider credentials in the product, and those
+credentials are stored encrypted.
+
+Certificate integrity seals use Ed25519 signatures. For local installs, Humanly
+can derive a stable signing key from `JWT_SECRET`. For production, set
+`CERTIFICATE_ED25519_PRIVATE_KEY`, `CERTIFICATE_ED25519_PUBLIC_KEY`, and
+`CERTIFICATE_ED25519_KEY_ID` so new certificates remain publicly verifiable
+across deployments.
+
+## Production PDF Delivery
+
+Local storage serves authenticated PDF range requests through the backend. A
+production GCS deployment can authorize the viewer once, then let PDF.js read
+the file directly from a short-lived GCS V4 signed URL:
+
+```bash
+FILE_STORAGE_PROVIDER=gcs
+GCS_BUCKET_NAME=humanly-prod-pdfs
+GCS_SIGNED_URLS_ENABLED=true
+GCS_SIGNED_URL_TTL_SECONDS=900
+```
+
+The backend still performs the normal user, document-scoped guest, enrollment,
+and view-only checks before issuing a URL. View-only files also require the
+existing single-file view token. If signing is disabled, unavailable, or the
+browser cannot load the signed URL, the Writer Portal falls back to the
+authenticated backend range proxy.
+
+Configure bucket CORS so PDF.js can issue `GET` and byte-range requests and
+inspect the response headers. The repository includes a domain-neutral policy
+at `config/gcs-cors.example.json`. Copy it and replace the example origins with
+the Writer and Publisher Portal origins for your deployment.
+
+```json
+[
+  {
+    "origin": ["https://writer.example.com", "https://publisher.example.com"],
+    "method": ["GET", "HEAD"],
+    "responseHeader": [
+      "Accept-Ranges",
+      "Content-Length",
+      "Content-Range",
+      "Content-Type"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]
+```
+
+```bash
+gcloud storage buckets update gs://your-humanly-pdf-bucket \
+  --cors-file=config/gcs-cors.example.json
+```
+
+The backend service account must be able to read bucket objects and sign URLs.
+With Workload Identity, grant the signer the required `iam.serviceAccounts.signBlob`
+permission, commonly through `roles/iam.serviceAccountTokenCreator` on the
+signing service account.
+
+If project policy does not allow keyless `signBlob`, use a dedicated signer
+service account with only `roles/storage.objectViewer` on the PDF bucket. Keep
+its JSON key outside the checkout and mount it read-only into the backend using
+your deployment tooling. Set `GCS_KEY_FILENAME` to the credential file's path
+inside the backend container. Never add the key to Git, `.env`, an image, or CI
+logs.
+
+Signed URLs are bearer credentials. Humanly does not log their query strings,
+returns the view contract with `Cache-Control: private, no-store`, and limits
+the configured lifetime to 60-3600 seconds. Removing application access stops
+new URLs from being issued, but an already-issued URL remains usable until it
+expires. Keep the TTL short enough for that revocation window and long enough
+for normal PDF reading sessions.
+
+Before enabling signed delivery broadly, compare the signed path with the API
+proxy in browser network tools using the same PDF. Record time to first page,
+request TTFB, range-request count, and bytes transferred. Confirm `206 Partial
+Content` responses, test an enrolled writer and a document-scoped guest, test a
+view-only PDF, and temporarily disable bucket CORS to verify the proxy fallback.
+
+## Install
+
+```bash
+pnpm install
+pnpm docker:up
+pnpm build:shared
+pnpm build:editor
+```
+
+## Run Locally
+
+Start the services in separate terminals:
+
+```bash
+pnpm dev:backend
+pnpm dev:frontend
+pnpm dev:frontend-user
+```
+
+Default local URLs:
+
+- Publisher Portal: `http://localhost:3000`
+- Writer Portal: `http://localhost:3002`
+- Backend API: `http://localhost:3001`
+
+## Build
+
+```bash
+pnpm build:all
+```
+
+The backend runs database migrations at startup. Keep PostgreSQL, Redis, and file
+storage persistent across restarts so documents, events, certificates, and
+uploads are retained.

@@ -1,0 +1,19 @@
+[
+  {
+    "origin": [
+      "https://writer.example.com",
+      "https://publisher.example.com"
+    ],
+    "method": ["GET", "HEAD"],
+    "responseHeader": [
+      "Accept-Ranges",
+      "Content-Disposition",
+      "Content-Length",
+      "Content-Range",
+      "Content-Type",
+      "ETag",
+      "Last-Modified"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]
