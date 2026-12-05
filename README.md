@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>OpenHumanly: A Self-hosted Configurable and Traceable Environment for Human-AI Collaborative Writing.</strong>
+  <strong>OpenHumanly: A Self-hosted version of Humanly</strong>
 </p>
 <p align="center">
   <a href="#product">Product</a> ·
