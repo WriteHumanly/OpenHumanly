@@ -6,7 +6,9 @@
   <a href="#features">Features</a> ·
   <a href="#self-host-from-source">Self-Host</a> ·
   <a href="#development">Development</a> ·
-  <a href="#architecture">Architecture</a>
+  <a href="#architecture">Architecture</a> ·
+  <a href="https://x.com/Usehumanly">X (@Usehumanly)</a> ·
+  <a href="https://www.linkedin.com/company/usehumanly">LinkedIn</a>
 </p>
 
 <p align="center">
